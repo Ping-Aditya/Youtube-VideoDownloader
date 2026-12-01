@@ -19,6 +19,8 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
+RUN deno --version
+RUN python -m yt_dlp --version
 # Copy application files
 COPY . .
 
