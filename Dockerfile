@@ -1,7 +1,12 @@
+# Install Deno JavaScript runtime
+FROM denoland/deno:bin AS deno
 
 FROM python:3.11-slim
 
-# Install FFmpeg for merging video and audio
+# Copy Deno into the Python container
+COPY --from=deno /deno /usr/local/bin/deno
+
+# Install FFmpeg and certificates
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     ca-certificates \
@@ -11,6 +16,7 @@ WORKDIR /app
 
 # Install Python dependencies
 COPY requirements.txt .
+
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application files
