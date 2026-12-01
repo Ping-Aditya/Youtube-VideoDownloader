@@ -1,3 +1,8 @@
 Flask>=3.0,<4
+<<<<<<< HEAD
 yt-dlp[default]>=2026.11.23
 gunicorn
+=======
+yt-dlp>=2026.11.23
+gunicorn
+>>>>>>> 237b40ee2b38fdf649d52218da378fba1ed33c57
