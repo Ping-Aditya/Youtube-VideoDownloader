@@ -1,0 +1,7 @@
+venv
+downloads
+.venv/
+env/
+instance/
+*.pyc
+.log
