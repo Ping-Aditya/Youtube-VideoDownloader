@@ -299,53 +299,36 @@ def download_file(job_id):
 
 @app.route("/debug-youtube")
 def debug_youtube():
-    import yt_dlp
     import subprocess
-    import urllib.request
-    import logging
 
     url = "https://www.youtube.com/watch?v=Yj18L9KNUCE"
 
-    results = {
-        "yt_dlp_version": yt_dlp.version.__version__,
-        "deno": subprocess.run(
-            ["deno", "--version"],
+    try:
+        result = subprocess.run(
+            [
+                "python",
+                "-m",
+                "yt_dlp",
+                "--verbose",
+                "--skip-download",
+                "--no-playlist",
+                url
+            ],
             capture_output=True,
-            text=True
-        ).stdout,
-    }
-
-    try:
-        req = urllib.request.Request(
-            "https://www.youtube.com/",
-            headers={"User-Agent": "Mozilla/5.0"}
+            text=True,
+            timeout=120
         )
-        with urllib.request.urlopen(req, timeout=15) as response:
-            results["youtube_http_status"] = response.status
+
+        output = result.stdout + "\n" + result.stderr
+
+        return {
+            "return_code": result.returncode,
+            "diagnostic_output": output[-15000:]
+        }
 
     except Exception as e:
-        results["youtube_network_error"] = str(e)
+        return {"diagnostic_error": str(e)}, 500
 
-    options = {
-        "verbose": True,
-        "skip_download": True,
-        "noplaylist": True,
-        "logger": logging.getLogger("yt_dlp_debug"),
-    }
-
-    try:
-        with yt_dlp.YoutubeDL(options) as ydl:
-            info = ydl.extract_info(url, download=False)
-
-        results["success"] = True
-        results["title"] = info.get("title")
-
-    except Exception as e:
-        results["success"] = False
-        results["extraction_error"] = str(e)
-        app.logger.exception("YouTube extraction diagnostic failed")
-
-    return results
 
 if __name__ == "__main__":
     app.run(debug=False, threaded=True)
