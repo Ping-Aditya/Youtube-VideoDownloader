@@ -297,6 +297,35 @@ def download_file(job_id):
         download_name=file_path.name
     )
 
+@app.route("/debug-youtube")
+def debug_youtube():
+    import yt_dlp
+
+    url = "https://www.youtube.com/watch?v=Yj18L9KNUCE"
+
+    options = {
+        "quiet": False,
+        "verbose": True,
+        "skip_download": True,
+        "noplaylist": True,
+    }
+
+    try:
+        with yt_dlp.YoutubeDL(options) as ydl:
+            info = ydl.extract_info(url, download=False)
+
+        return {
+            "success": True,
+            "title": info.get("title"),
+            "extractor": info.get("extractor")
+        }
+
+    except Exception as e:
+        app.logger.exception("YouTube diagnostic failed")
+        return {
+            "success": False,
+            "error": str(e)
+        }, 500
 
 if __name__ == "__main__":
     app.run(debug=False, threaded=True)
